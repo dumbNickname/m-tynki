@@ -1,4 +1,5 @@
 import { createSignal, onSettled, Show } from "solid-js";
+import NavLink from "~/components/NavLink";
 import styles from "./CookieBanner.module.css";
 
 const COOKIE_KEY = "mtynk_cookies_accepted";
@@ -24,7 +25,7 @@ export default function CookieBanner() {
           <p class={styles.text}>
             Ta strona korzysta z plików cookie w celu zapewnienia prawidłowego działania.
             Więcej informacji znajdziesz w naszej{" "}
-            <a href="polityka-prywatnosci">polityce prywatności</a>.
+            <NavLink href="/polityka-prywatnosci">polityce prywatności</NavLink>.
           </p>
           <button class={styles.accept} onClick={accept}>
             Rozumiem

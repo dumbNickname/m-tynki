@@ -43,9 +43,11 @@ const withTrailingSlash = (path) => {
   if (!path) return path;
   if (path.startsWith("http://") || path.startsWith("https://")) return path;
   if (path.startsWith("mailto:") || path.startsWith("tel:")) return path;
-  if (path.includes("#") || path.includes("?")) return path;
-  if (path === "/" || path.endsWith("/")) return path;
-  return path + "/";
+  const cut = path.search(/[?#]/);
+  const pathname = cut === -1 ? path : path.slice(0, cut);
+  const rest = cut === -1 ? "" : path.slice(cut);
+  if (!pathname || pathname === "/" || pathname.endsWith("/")) return path;
+  return pathname + "/" + rest;
 };
 
 const pages = [

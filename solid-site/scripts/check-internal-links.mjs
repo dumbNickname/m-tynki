@@ -8,6 +8,8 @@ const src = join(root, "src");
 const patterns = [
   /<a\b[^>]*\bhref\s*=\s*["']\/(?!\/)/gms,
   /<a\b[^>]*\bhref\s*=\s*\{\s*["'`]\/(?!\/)/gms,
+  // relative page links ("kontakt") — resolved against <base href>, no trailing slash
+  /<a\b[^>]*\bhref\s*=\s*["'](?![a-z][a-z0-9+.-]*:)[a-z0-9]/gimsu,
 ];
 const failures = [];
 
@@ -35,7 +37,7 @@ function walk(dir) {
 walk(src);
 
 if (failures.length > 0) {
-  console.error("Root-relative plain <a> links found. Use NavLink for internal links so BASE_PATH is respected.");
+  console.error("Plain <a> links to internal pages found. Use NavLink (href=\"/page\") so BASE_PATH and the trailing slash are applied.");
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }

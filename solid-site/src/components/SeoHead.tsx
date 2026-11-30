@@ -237,7 +237,7 @@ export default function SeoHead(props: SeoHeadProps) {
           "@type": "ListItem",
           position: index + 1,
           name: item.name,
-          ...(item.href ? { item: `${site.url}${item.href}` } : {}),
+          ...(item.href ? { item: `${site.url}${withTrailingSlash(item.href)}` } : {}),
         })),
       });
     }

@@ -49,11 +49,11 @@ solid-site/
 ├── scripts/
 │   ├── generate-thumbs.py     # Generates thumbnail images (requires Pillow)
 │   ├── generate-seo.mjs       # Generates sitemap.xml, robots.txt, llms.txt (runs before each build)
-│   ├── check-internal-links.mjs  # Pre-build guard: fails build if raw <a href="/..."> is used instead of NavLink
+│   ├── check-internal-links.mjs  # Pre-build guard: fails build if a plain <a> (href="/..." or relative "kontakt") is used instead of NavLink
 │   ├── inline-css.mjs         # Post-build: inlines CSS to eliminate render-blocking <link> tags (the `mtynk-no-runtime-css` plugin in vite.config.ts keeps Vite's preload helper from re-fetching it)
 │   └── generate-redirects.mjs # Post-build: emits meta-refresh redirect stubs for legacy URLs and removed /uslugi/* paths
 ├── public/
-│   ├── sitemap.xml            # Auto-generated XML sitemap (16 routes)
+│   ├── sitemap.xml            # Auto-generated XML sitemap (18 URLs: every page except the 404)
 │   ├── robots.txt             # Auto-generated robots.txt with sitemap reference
 │   ├── llms.txt               # Auto-generated LLM-friendly site summary
 │   └── images/                # All site images (logos, uploads, gallery)
@@ -177,6 +177,9 @@ Derived automatically in `vite.config.ts` (no manual list):
     - JSX must be created inside a component (an owner). Module-level JSX — e.g. a data array with `content: <p>…</p>` — fails SSR with "getNextContextId cannot be used under non-hydrating context"; store a function (`content: () => <p>…</p>`) and call it in render.
     - `onMount` → `onSettled`, and its cleanup is the returned function (no `onCleanup` inside it). `classList` → object/array `class`. `JSX` types come from `@solidjs/web`.
     - Production SSR errors are sanitized to "Internal Server Error"; run `pnpm dev` and open the page to see the real message.
+25. **Trailing slashes on internal links**: every page is a directory (`/kontakt/index.html`), so GitHub Pages answers `/kontakt` (and `/kontakt#mapa`) with a 301 to `/kontakt/`. Write internal links as `<NavLink href="/kontakt">` or `"/kontakt#mapa"` — `withTrailingSlash()` (`src/utils/url.ts`) adds the slash before any `#hash`/`?query` (`/kontakt/#mapa`). The same helper is used for canonicals and breadcrumb JSON-LD `item` URLs, and `scripts/generate-seo.mjs` keeps a copy for the sitemap/llms.txt — change both together. `check-internal-links.mjs` fails the build on plain `<a href="/…">` and on relative page links like `<a href="kontakt">` (the cookie banner once had one, which skipped both the base path and the slash).
+26. **Bare `#anchor` links and `<base href>`**: because of the sitewide `<base href>`, `href="#faq"` resolves to the *homepage* (`/#faq`). A normal click still stays on the page (`client-setup.ts` scrolls to the target and pushes `location.pathname + href`), but "open in new tab" and crawlers see a homepage link. Known, pre-existing (tables of contents on the guide/privacy pages, "N zdjęć ↓" on posts); if fixed, render those as `NavLink href="/this-page#faq"` instead.
+27. **Verifying a big refactor against production** (how the Solid 2 migration was signed off, Nov 2026): (a) `sitemap.xml`, `robots.txt`, `llms.txt` must be byte-identical to prod; (b) per page (sitemap pages + 404 + all redirect stubs), parse both HTMLs with cheerio and compare title, meta, canonical/hreflang, parsed JSON-LD, headings, visible text, links, images, ids and element counts — after stripping the `/m-tynki-beta` prefix and asset hashes. Compare a **local `BASE_PATH=/` build** against prod too, since beta is always `noindex`; (c) render each page in Playwright (desktop 1366, mobile 390, dark) with `reducedMotion: "reduce"`, scroll through, then check for page errors, failed requests, broken images, `.reveal` elements still hidden, and pixel-diff full-page screenshots against prod (stub the Google Maps iframe); (d) collect every `a[href]`, dedupe, click one real instance of each (open the mobile flyout, or use focus+Enter for off-screen links like the skip link) and check URL, full reload, `h1` and the anchor target in view. Facebook answers 400 to non-browser fetches but loads fine in a browser. To catch 301s locally, serve `dist/client` with a tiny server that 301s directories without a slash, like GitHub Pages does.
 
 ---
 
