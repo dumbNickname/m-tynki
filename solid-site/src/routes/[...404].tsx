@@ -1,3 +1,4 @@
+import { httpStatus } from "@solidjs/web";
 import Layout from "~/components/Layout";
 import SeoHead from "~/components/SeoHead";
 import NavLink from "~/components/NavLink";
@@ -6,6 +7,7 @@ import site from "~/data/site.json";
 import styles from "./[...404].module.css";
 
 export default function NotFound() {
+  httpStatus(404);
   return (
     <Layout>
       <SeoHead

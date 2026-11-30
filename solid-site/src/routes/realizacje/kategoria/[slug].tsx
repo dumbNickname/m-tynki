@@ -1,5 +1,5 @@
 import { useParams } from "@solidjs/router";
-import { createMemo } from "solid-js";
+import { createMemo, lazy, Show } from "solid-js";
 import Layout from "~/components/Layout";
 import SeoHead from "~/components/SeoHead";
 import PageHeader from "~/components/PageHeader";
@@ -9,6 +9,8 @@ import CategoryArt from "~/components/CategoryArt";
 import { realizacjeLabel } from "~/utils/plural";
 import posts from "~/data/posts.json";
 import navigation from "~/data/navigation.json";
+
+const NotFound = lazy(() => import("../../[...404]"));
 
 const categoryLabels: Record<string, string> = {};
 navigation.categories.forEach((c) => { categoryLabels[c.slug] = c.label; });
@@ -31,45 +33,47 @@ export default function CategoryPage() {
   });
 
   return (
-    <Layout>
-      <SeoHead
-        title={`${categoryLabel()} - Realizacje`}
-        canonical={`/realizacje/kategoria/${params.slug}`}
-        description={categoryDescriptions[params.slug ?? ""] || `Realizacje w kategorii „${categoryLabel()}" wykonane przez M-TYNK we Wrocławiu i okolicach.`}
-        breadcrumbs={[
-          { name: "Strona Główna", href: "/" },
-          { name: "Realizacje", href: "/realizacje" },
-          { name: categoryLabel() },
-        ]}
-      />
+    <Show when={categoryLabels[params.slug ?? ""]} fallback={<NotFound />}>
+      <Layout>
+        <SeoHead
+          title={`${categoryLabel()} - Realizacje`}
+          canonical={`/realizacje/kategoria/${params.slug}`}
+          description={categoryDescriptions[params.slug ?? ""] || `Realizacje w kategorii „${categoryLabel()}" wykonane przez M-TYNK we Wrocławiu i okolicach.`}
+          breadcrumbs={[
+            { name: "Strona Główna", href: "/" },
+            { name: "Realizacje", href: "/realizacje" },
+            { name: categoryLabel() },
+          ]}
+        />
 
-      <PageHeader
-        title={categoryLabel()}
-        breadcrumbs={[
-          { label: "Strona Główna", href: "/" },
-          { label: "Realizacje", href: "/realizacje" },
-          { label: categoryLabel() },
-        ]}
-        lead={categoryDescriptions[params.slug ?? ""]}
-        media={
-          <CategoryArt
-            slug={params.slug ?? ""}
-            count={filteredPosts().length}
-            countLabel={realizacjeLabel(filteredPosts().length)}
-          />
-        }
-      />
+        <PageHeader
+          title={categoryLabel()}
+          breadcrumbs={[
+            { label: "Strona Główna", href: "/" },
+            { label: "Realizacje", href: "/realizacje" },
+            { label: categoryLabel() },
+          ]}
+          lead={categoryDescriptions[params.slug ?? ""]}
+          media={
+            <CategoryArt
+              slug={params.slug ?? ""}
+              count={filteredPosts().length}
+              countLabel={realizacjeLabel(filteredPosts().length)}
+            />
+          }
+        />
 
-      <section class="section">
-        <div class="container">
-          <PostList posts={filteredPosts()} active={params.slug ?? ""} />
-        </div>
-      </section>
+        <section class="section">
+          <div class="container">
+            <PostList posts={filteredPosts()} active={params.slug ?? ""} />
+          </div>
+        </section>
 
-      <CallBand
-        title="Chcesz takie ściany u siebie?"
-        text="Zadzwoń, umówimy bezpłatną wycenę. Możesz też obejrzeć naszą aktualną budowę we Wrocławiu lub okolicy."
-      />
-    </Layout>
+        <CallBand
+          title="Chcesz takie ściany u siebie?"
+          text="Zadzwoń, umówimy bezpłatną wycenę. Możesz też obejrzeć naszą aktualną budowę we Wrocławiu lub okolicy."
+        />
+      </Layout>
+    </Show>
   );
 }

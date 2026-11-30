@@ -1,5 +1,5 @@
 import { useParams } from "@solidjs/router";
-import { For, Show } from "solid-js";
+import { For, lazy, Show } from "solid-js";
 import Layout from "~/components/Layout";
 import SeoHead from "~/components/SeoHead";
 import Gallery from "~/components/Gallery";
@@ -16,6 +16,8 @@ import { basePath } from "~/utils/base";
 import styles from "./post.module.css";
 import listStyles from "./index.module.css";
 
+const NotFound = lazy(() => import("../[...404]"));
+
 const withBase = (html: string) => html.replace(/href="\/(?!\/)/g, `href="${basePath}/`);
 
 const categoryLabels: Record<string, string> = {};
@@ -27,7 +29,7 @@ export default function PostPage() {
   const related = () => posts.filter((p) => p.slug !== params.slug).slice(0, 3);
 
   return (
-    <Show when={post()} fallback={<Layout><div class="container section"><h1>Nie znaleziono strony</h1></div></Layout>}>
+    <Show when={post()} fallback={<NotFound />}>
       {(p) => {
         // Old WordPress excerpts are a truncated copy of the first paragraph — don't repeat them in the hero.
         const showLead = () => !p().description.replace(/<[^>]+>/g, "").startsWith(p().excerpt.slice(0, 40));
