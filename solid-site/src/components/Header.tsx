@@ -2,6 +2,7 @@ import { createSignal, For, onSettled } from "solid-js";
 import navigation from "~/data/navigation.json";
 import site from "~/data/site.json";
 import { FacebookIcon, InstagramIcon } from "./SocialFollow";
+import { navCurrent, useCurrentPath } from "~/utils/current-path";
 import NavLink from "./NavLink";
 import ThemeToggle from "./ThemeToggle";
 import styles from "./Header.module.css";
@@ -12,6 +13,7 @@ const desktopNav = navigation.main.filter((item) => item.href !== "/");
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = createSignal(false);
+  const currentPath = useCurrentPath();
   let menuRef!: HTMLDialogElement;
 
   // Modal <dialog>: the browser makes the page behind it inert, traps focus, closes on
@@ -62,7 +64,7 @@ export default function Header() {
                 <For each={desktopNav}>
                   {(item) => (
                     <li>
-                      <NavLink href={item.href}>{item.label}</NavLink>
+                      <NavLink href={item.href} aria-current={navCurrent(item.href, currentPath())}>{item.label}</NavLink>
                     </li>
                   )}
                 </For>
@@ -137,7 +139,7 @@ export default function Header() {
             <For each={navigation.main}>
               {(item) => (
                 <li>
-                  <NavLink href={item.href} onClick={closeMenu}>
+                  <NavLink href={item.href} onClick={closeMenu} aria-current={navCurrent(item.href, currentPath())}>
                     {item.label}
                   </NavLink>
                 </li>

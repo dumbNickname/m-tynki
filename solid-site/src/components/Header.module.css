@@ -6,6 +6,12 @@
   box-shadow: 0 1px 0 var(--color-border);
 }
 
+/* Stays put during cross-page view transitions (global.css) instead of fading. Only
+   then: named during the gallery's photo morph it would be drawn over the lightbox. */
+:global(html:active-view-transition-type(page)) .header {
+  view-transition-name: site-header;
+}
+
 /* Forced colours drop box-shadows: keep the edge over the scrolling content. */
 @media (forced-colors: active) {
   .header {
@@ -101,6 +107,13 @@
   color: var(--color-primary);
 }
 
+/* Current page or section: colour plus an underline (still visible in forced colours). */
+.navBar li a[aria-current] {
+  color: var(--color-primary);
+  text-decoration: underline 2px;
+  text-underline-offset: 0.4em;
+}
+
 .mobileInner {
   display: flex;
   align-items: center;
@@ -167,7 +180,7 @@
      so its links are out of the tab order and accessibility tree. */
   inset: 0 0 0 auto;
   margin: 0;
-  width: 300px;
+  width: min(300px, 85dvw);
   max-width: 100%;
   height: 100%;
   max-height: none;
@@ -292,6 +305,13 @@
 .flyout li a:hover {
   color: var(--color-primary);
   padding-left: 0.5rem;
+}
+
+.flyout li a[aria-current] {
+  color: var(--color-primary);
+  font-weight: 600;
+  padding-left: 0.75rem;
+  border-left: 3px solid currentColor;
 }
 
 .flyoutCta {

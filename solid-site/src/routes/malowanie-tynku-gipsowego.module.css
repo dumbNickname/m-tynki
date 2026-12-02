@@ -207,6 +207,59 @@
   background: var(--color-primary-subtle);
 }
 
+/* Phones: one card per criterion, each answer labelled with its column header,
+   instead of a table that needs sideways scrolling. */
+@media (max-width: 640px) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tbody tr {
+    margin-bottom: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--color-white);
+  }
+
+  .table th,
+  .table td {
+    border: 0;
+  }
+
+  .table td {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .table tbody th {
+    background: var(--color-light-gray);
+    font-weight: 700;
+  }
+
+  .table td::before {
+    /* Not announced: screen readers already get the column header. */
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    display: block;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--color-text-light);
+  }
+}
+
 .notice {
   margin-top: 2rem;
   padding: 1.5rem 1.75rem;

@@ -287,21 +287,23 @@ export default function MalowanieTynkuGipsowego() {
               Zwykły tynk gipsowy przed malowaniem najczęściej pokrywa się jeszcze gładzią, którą trzeba wysuszyć i wyszlifować. Tynk wykończony <NavLink href="/tynki-ze-szlichta-pod-malowanie#szlichta">szlichtą wygładzającą</NavLink> jest gładszy już na etapie tynkowania — w typowych pomieszczeniach po wyschnięciu wystarczy grunt i farba.
             </p>
             <div class={styles.tableWrap} role="region" aria-label="Porównanie: tynk gipsowy z gładzią a tynk ze szlichtą" tabindex="0">
-              <table class={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col"><span class="sr-only">Kryterium</span></th>
-                    <th scope="col">Tynk gipsowy + gładź</th>
-                    <th scope="col">Tynk gipsowy ze szlichtą</th>
+              {/* Explicit roles: phones stack the cells (display: block), which
+                  makes some browsers drop the table semantics. */}
+              <table class={styles.table} role="table">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader"><span class="sr-only">Kryterium</span></th>
+                    <th scope="col" role="columnheader">Tynk gipsowy + gładź</th>
+                    <th scope="col" role="columnheader">Tynk gipsowy ze szlichtą</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   <For each={comparison}>
                     {(row) => (
-                      <tr>
-                        <th scope="row">{row.label}</th>
-                        <td>{row.standard}</td>
-                        <td>{row.szlichta}</td>
+                      <tr role="row">
+                        <th scope="row" role="rowheader">{row.label}</th>
+                        <td role="cell" data-label="Tynk gipsowy + gładź">{row.standard}</td>
+                        <td role="cell" data-label="Tynk gipsowy ze szlichtą">{row.szlichta}</td>
                       </tr>
                     )}
                   </For>

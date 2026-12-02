@@ -34,7 +34,7 @@ All service cards link to the ONE flagship page (`/tynki-ze-szlichta-pod-malowan
 
 - Static data from `reviews.json` — no TrustIndex or third-party widget scripts. Always links to the real Google listing (`site.googleReviewsListUrl`) and to the "write a review" link (`site.googleReviewUrl`). No review JSON-LD (see [seo.md](seo.md#no-review-markup)).
 - Horizontal scroll-snap rail (prev/next buttons, `aria-disabled` at the ends so focus isn't dropped). Autoplay advances one card every 4 s, never starts under `prefers-reduced-motion`, stops for good when the visitor scrolls/focuses the rail, and has a pause/play button (WCAG 2.2.2) — keep it.
-- Reviews longer than 380 chars are line-clamped with a "Pokaż całą opinię" toggle — the full text is always in the HTML.
+- Reviews longer than 380 chars are cut at the last space before 340 chars ("…" + "Pokaż całą opinię"). The rest stays in the HTML in a `hidden="until-found"` span, so find-in-page and Google's text-fragment links reveal it (`beforematch`; a reveal that happens before hydration is picked up in `onSettled`). That span must be `display: block` while hidden — `until-found` works through `content-visibility`, which inline boxes ignore.
 - Carousel semantics: the rail is `aria-roledescription="karuzela"`, each card a `role="group"` slide labelled "N z 15", and a visually hidden `role="status"` says which reviews are in view after a prev/next press (never during autoplay).
 
 ## Cookie banner and privacy
@@ -42,6 +42,13 @@ All service cards link to the ONE flagship page (`/tynki-ze-szlichta-pod-malowan
 - `CookieBanner.tsx` is a self-hosted privacy notice (a labelled `region`, not an alert), dismissal stored in `localStorage("mtynk_cookies_accepted")`. It must stay one short row on phones (≤ 15% of a 360×640 screen). No third-party cookie scripts (CookieYes was removed). The site sets no cookies — only uses localStorage for theme preference and the dismissed notice.
 - The only third-party content is the Google Maps iframe on `/kontakt` (measured 2026-12: it sets no cookies in Chrome, but Google gets the visitor's IP and loads Google Fonts). The privacy policy has a "Mapa Google" section for it — keep it in sync if the embed changes.
 - **No analytics/tracking**: no Google Analytics, Facebook Pixel, or any third-party tracking scripts. The privacy policy (`polityka-prywatnosci.tsx`) reflects this — update it if analytics are added.
+
+## Navigation and page chrome
+
+- Header links carry `aria-current` (`utils/current-path.ts`): `"page"` on the page itself, `"true"` anywhere inside its section (e.g. a realizacja under Realizacje). Desktop shows it as colour + underline, the flyout as colour + a left bar — both survive forced colours. The last breadcrumb in `PageHeader` is a link to the current page with `aria-current="page"`.
+- Cross-page **view transitions** (global.css `@view-transition`, type `page`, reduced-motion gated): a 0.2 s cross-fade while the header stays put. The header is named `site-header` only under `:active-view-transition-type(page)` — named during the gallery's same-page photo morph it would be drawn over the lightbox. `SeoHead` render-blocks on `<link rel="expect" href="<this page's path>#content">`; it must be the page's own absolute path, because `<base href>` turns a bare `#content` into the homepage URL and the browser ignores expect links for other URLs. Testing tip: headless full Chrome 151 never paints after a cross-document transition (even on a two-line test page) — use the Playwright `chromium_headless_shell` build for anything involving navigation.
+- **Text size**: `<meta name="text-scale" content="scale">` lets the phone's OS text size scale `1rem`. Never set a root `font-size` on `html`/`:root` (it would cancel that), and keep text sizes in `rem`/`em`.
+- The painting guide's comparison table turns into one card per criterion at ≤ 640px (cells labelled from `data-label`); it has explicit ARIA table roles because `display: block` makes some browsers drop table semantics.
 
 ## Motion
 

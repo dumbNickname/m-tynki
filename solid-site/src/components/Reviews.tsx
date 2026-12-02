@@ -12,20 +12,40 @@ function Star() {
   );
 }
 
-// Long reviews are clamped to keep the rail even; the full text is always in the HTML.
+// Long reviews are cut to keep the rail even (no longer than the longest uncut one).
+// The rest stays in the HTML as hidden="until-found": find-in-page reveals it.
 const CLAMP_CHARS = 380;
+const CUT_AT = 340;
 
 function ReviewCard(props: { review: typeof reviews[0]; index: number }) {
   const [open, setOpen] = createSignal(false);
-  const long = props.review.text.length > CLAMP_CHARS;
+  const text = props.review.text;
+  const long = text.length > CLAMP_CHARS;
+  const space = text.lastIndexOf(" ", CUT_AT);
+  const cut = !long ? text.length : space > 0 ? space : CUT_AT;
+  const restId = `opinia-${props.index + 1}-reszta`;
+  let rest: HTMLSpanElement | undefined;
+  // A text-fragment link (e.g. from Google) can reveal the rest before hydration,
+  // when beforematch has no listener yet: pick up that state.
+  onSettled(() => {
+    if (rest && !rest.hasAttribute("hidden")) setOpen(true);
+  });
   return (
     <div class={styles.card} role="group" aria-roledescription="opinia" aria-label={`${props.index + 1} z ${reviews.length}`}>
       <div class={styles.stars} role="img" aria-label={`${props.review.stars} na 5 gwiazdek`}>
         <For each={Array(props.review.stars).fill(0)}>{() => <Star />}</For>
       </div>
-      <p class={`${styles.text} ${long && !open() ? styles.clamped : ""}`}>{props.review.text}</p>
+      <p class={styles.text}>
+        {text.slice(0, cut)}
+        {long && !open() && <span aria-hidden="true">…</span>}
+        {long && (
+          <span ref={rest} id={restId} class={styles.rest} hidden={open() ? false : "until-found"} onBeforeMatch={() => setOpen(true)}>
+            {text.slice(cut)}
+          </span>
+        )}
+      </p>
       {long && (
-        <button type="button" class={styles.more} aria-expanded={open() ? "true" : "false"} onClick={() => setOpen(!open())}>
+        <button type="button" class={styles.more} aria-controls={restId} aria-expanded={open() ? "true" : "false"} onClick={() => setOpen(!open())}>
           {open() ? "Zwiń" : "Pokaż całą opinię"}
         </button>
       )}

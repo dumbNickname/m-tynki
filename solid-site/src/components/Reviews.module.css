@@ -251,12 +251,13 @@
   }
 }
 
-.clamped {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 8;
-  line-clamp: 8;
-  overflow: hidden;
+/* until-found hides through content-visibility, which inline boxes ignore: block
+   while hidden (zero height), back to inline text once revealed. content-visibility
+   is repeated for browsers that treat until-found as plain hidden (display: none,
+   which display: block would undo). */
+.rest[hidden] {
+  display: block;
+  content-visibility: hidden;
 }
 
 .more {

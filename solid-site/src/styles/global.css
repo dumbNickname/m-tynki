@@ -19,7 +19,6 @@
   --font-heading: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
-  --fs-base: 100%;
   --fs-small: 0.875rem;
   --fs-body: 1rem;
   --fs-h1: 3rem;
@@ -88,13 +87,28 @@ html[data-theme="dark"] img {
   padding: 0;
 }
 
+/* No root font-size: <meta name="text-scale"> lets the OS text size scale 1rem. */
 html {
-  font-size: var(--fs-base);
   scroll-padding-top: 5.5rem;
   -webkit-text-size-adjust: 100%;
 
   @media (prefers-reduced-motion: no-preference) {
     scroll-behavior: smooth;
+  }
+}
+
+/* Cross-page navigation: a short cross-fade of the content while the header
+   (site-header, Header.module.css) stays still. Never under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+    types: page;
+  }
+
+  /* Scoped to the "page" type so the gallery's same-page photo morph is untouched. */
+  html:active-view-transition-type(page)::view-transition-group(root),
+  html:active-view-transition-type(page)::view-transition-group(site-header) {
+    animation-duration: 0.2s;
   }
 }
 

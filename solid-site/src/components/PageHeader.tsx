@@ -1,5 +1,6 @@
 import { children, For } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { useCurrentPath } from "~/utils/current-path";
 import NavLink from "./NavLink";
 import styles from "./PageHeader.module.css";
 
@@ -17,6 +18,7 @@ export default function PageHeader(props: PageHeaderProps) {
   // Resolve the media slot once: reading the getter repeatedly would create the
   // JSX again and break hydration.
   const media = children(() => props.media);
+  const currentPath = useCurrentPath();
   return (
     <section class={styles.wrapper}>
       <img class={styles.wall} src="images/plaster-smooth.svg" alt="" width="1200" height="750" decoding="async" />
@@ -31,7 +33,7 @@ export default function PageHeader(props: PageHeaderProps) {
                     {crumb.href ? (
                       <NavLink href={crumb.href}>{crumb.label}</NavLink>
                     ) : (
-                      <span aria-current="page">{crumb.label}</span>
+                      <NavLink href={currentPath()} aria-current="page">{crumb.label}</NavLink>
                     )}
                   </li>
                 )}

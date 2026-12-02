@@ -2,6 +2,7 @@ import { Title, Meta, Link } from "@solidjs/meta";
 import site from "~/data/site.json";
 import imageSizes from "~/data/image-sizes.json";
 import { basePath } from "~/utils/base";
+import { useCurrentPath } from "~/utils/current-path";
 import { withTrailingSlash } from "~/utils/url";
 
 const DEFAULT_OG_IMAGE = "images/og-default.jpg";
@@ -66,6 +67,7 @@ export default function SeoHead(props: SeoHeadProps) {
     : props.noindex ? "noindex, follow"
     : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
   const canonicalPath = () => props.canonical ? withTrailingSlash(props.canonical) : undefined;
+  const currentPath = useCurrentPath();
   const ogImage = () => props.ogImage || DEFAULT_OG_IMAGE;
   const ogImageUrl = () => `${site.url}/${ogImage()}`;
   const ogImageSize = () => (imageSizes as Record<string, { width: number; height: number } | undefined>)[ogImage()];
@@ -311,6 +313,10 @@ export default function SeoHead(props: SeoHeadProps) {
           <Meta property="og:url" content={`${site.url}${canonicalPath()}`} />
         </>
       )}
+      {/* View transitions wait until the page content is parsed (no fade into a half-built page).
+          Absolute path: <base href> would point a bare "#content" at the homepage, and the
+          browser ignores an expect link for another URL. */}
+      <Link rel="expect" href={`${basePath}${withTrailingSlash(currentPath())}#content`} blocking="render" />
       <Meta name="twitter:card" content="summary_large_image" />
       <Meta name="twitter:title" content={pageTitle()} />
       {props.description && <Meta name="twitter:description" content={props.description} />}
