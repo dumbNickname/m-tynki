@@ -1,0 +1,51 @@
+# UI — styling, components, motion
+
+Read this before changing CSS, the homepage layout, or interactive components (gallery, menu, reviews, theme toggle, cookie banner, animations).
+
+## CSS architecture
+
+- CSS Modules (`.module.css` files co-located with components and routes); each module contains its own media queries
+- `src/styles/global.css` contains only CSS custom properties, reset/normalize, typography, and shared utility classes (`container`, `section`, `grid-2`, `grid-3`, `btn-*`, `text-center`, `divider`)
+- CSS custom properties on `:root` for colors, fonts, spacing, shadows; `--font-body` and `--font-heading` both resolve to the same system font stack
+- Dark theme via `[data-theme="dark"]` in `global.css` overriding the `:root` color variables
+- Responsive breakpoints: 1024px (tablet), 768px (mobile)
+- TypeScript declarations for CSS modules come from `vite/client` (referenced in `src/vite-env.d.ts`)
+
+## Dark theme
+
+- Controlled via `data-theme="light|dark"` on `<html>` plus `<meta name="color-scheme">` (`light dark` = follow the OS, `light`/`dark` = user override). An inline script in `Document.tsx` reads `localStorage("mtynk_theme")` before paint to prevent flash; CSS `color-scheme` follows `data-theme` so native UI matches.
+- `localStorage` only holds an explicit override: ThemeToggle stores the opposite of the OS scheme and **removes** the key when the user toggles back to what the OS uses (never store a value just because it's the current state). Both toggle instances share one signal and follow OS changes / other tabs (`storage` event).
+- **Color tokens invert** (`--color-dark`, `--color-white`, `--color-text`, etc.) — they swap meaning between light and dark mode. Using `var(--color-dark)` as a background for an always-dark element makes it go *white* in dark mode. If you need an always-dark surface, hardcode the hex (e.g. `#14171c`) and provide an explicit `[data-theme="dark"]` override. We tried an always-dark homepage featured card once and reverted — it read as a forgotten dark accident on the light page. The featured service card is now solid brand green (`#2e6b3b`, `#1f3d28` in dark mode) with white text — a deliberate brand surface, not a theme token.
+
+## Homepage order
+
+Photo hero (left-aligned H1, Ken Burns + text rise), intro with stats, "Co daje szlichta na tynku gipsowym?" before/after slider (`PlasterCompare`), latest 3 realizacje, reviews rail, "Śledź nas" (`SocialFollow`: big brand-coloured Facebook / Instagram / Galeria cards — the owner wants social links big and easy to reach; FB/IG buttons are also in the mobile flyout), services ("Tynki maszynowe i wykończenie — co robimy na budowie": full-width featured card + 3×2 icon cards + call strip), numbered timeline, `#o-nas` section (owner photo slot (`PhotoPending` placeholder until the owner sends a real portrait) on a plaster panel + "Jak podchodzimy do pracy" with `MascotBadge`), CTA band.
+
+All service cards link to the ONE flagship page (`/tynki-ze-szlichta-pod-malowanie`) with section anchors — there are NO separate /uslugi/* pages anymore.
+
+**Timeline**: the "Co się dzieje na budowie" section is an `<ol>` with numbered dots on a vertical rail (`.timeline::before` track + `::after` fill). The rail relies on consistent spacing — don't add `margin` between timeline items (use `padding`).
+
+## Dialogs (gallery lightbox, mobile menu)
+
+- The Gallery component manages its own lightbox state. Opening/closing morphs thumbnail ↔ full photo via the View Transitions API (`view-transition-name: gallery-photo`); it falls back to the plain lightbox when unsupported, under `prefers-reduced-motion`, or if the full image doesn't decode within 250 ms.
+- Both the lightbox and the mobile flyout menu (`Header.tsx`) are native modal `<dialog>`s opened with `showModal()` — the browser provides focus trapping, background inertness, Esc/back-gesture dismissal and focus return. Don't add `role="dialog"`, `aria-modal`, JS focus traps or `body { overflow: hidden }` scroll locks; scroll chaining is stopped with `overscroll-behavior: contain` on the dialog and its `::backdrop`. A closed dialog is `display: none`, so its links never become invisible tab stops.
+
+## Reviews
+
+- Static data from `reviews.json` — no TrustIndex or third-party widget scripts. Always links to the real Google listing (`site.googleReviewsListUrl`) and to the "write a review" link (`site.googleReviewUrl`). No review JSON-LD (see [seo.md](seo.md#no-review-markup)).
+- Horizontal scroll-snap rail (prev/next buttons, `aria-disabled` at the ends so focus isn't dropped). Autoplay advances one card every 4 s, never starts under `prefers-reduced-motion`, stops for good when the visitor scrolls/focuses the rail, and has a pause/play button (WCAG 2.2.2) — keep it.
+- Reviews longer than 380 chars are line-clamped with a "Pokaż całą opinię" toggle — the full text is always in the HTML.
+
+## Cookie banner and privacy
+
+- `CookieBanner.tsx` is self-hosted and stores consent in `localStorage("mtynk_cookies_accepted")`. No third-party cookie scripts (CookieYes was removed). The site sets no cookies — only uses localStorage for theme preference and cookie consent.
+- **No analytics/tracking**: no Google Analytics, Facebook Pixel, or any third-party tracking scripts. The privacy policy (`polityka-prywatnosci.tsx`) reflects this — update it if analytics are added.
+
+## Motion
+
+- Below-the-fold reveals run in `src/utils/motion.ts` (called from `onSettled` in `App.tsx`): an IntersectionObserver adds `.is-in` to `.reveal` (fade-up, staggered per parent) and `.reveal-wipe` (photo wiped left→right over the wrapper background) elements, counts up `[data-count]` numbers, and drives hero parallax (`[data-parallax]`, via the `translate` property so it composes with the Ken Burns `transform`).
+- The hidden starting state exists only under `html.motion`, which the script sets after marking on-screen items as revealed — no-JS, crawlers and `prefers-reduced-motion` always get the finished page. `[data-count]` spans must contain the final value in the HTML.
+- The timeline rail fill is CSS scroll-driven (Chromium/Safari only, static elsewhere). The hero H1 animates transform only (no opacity) to stay an LCP candidate.
+- `PlasterCompare` uses procedural SVG textures (`plaster-rough.svg`, `plaster-smooth.svg`, shown 1:1 with `object-fit: none`) as `<img>` and is labelled as an illustrative close-up — keep that caption, keep both halves at the same base colour, and keep the relief subtle (the owner: the real difference is subtle).
+- Decorative loops (MascotBadge ring, PlasterCompare raking light, PhotoPending wink, 404 hint nudge) must not run endlessly on their own — WCAG 2.2.2 would then require a pause button: they play once (≤ ~5 s) or only while hovered.
+- The mascot artwork (`mtynk-mascot-figure.*`) is cut unchanged from the owner's logo; do not redraw or alter it.

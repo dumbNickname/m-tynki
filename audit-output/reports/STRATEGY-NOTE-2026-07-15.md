@@ -63,7 +63,7 @@ All changes build and typecheck clean; 44 routes prerender.
 - Hub-and-spoke root that links to every service page. Added to sitemap (priority 0.8).
 - Added **"Usługi"** to the main nav pointing at the hub (chose a real hub page over a JS
   dropdown — a hub page passes stronger internal-link equity and doesn't risk the
-  intentional full-reload/hydration setup; see AGENTS.md note 16).
+  intentional full-reload/hydration setup; see docs/architecture.md, "Full-reload navigation").
 
 ### 2.2 Three new service pages (real services only)
 Added as data in `src/data/servicePages.ts` (rendered by existing `/uslugi/[slug].tsx`):

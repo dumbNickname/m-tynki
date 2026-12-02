@@ -2,7 +2,7 @@
 
 Website for [M-TYNK](https://wroclawtynki.pl), a plastering company in Wrocław, Poland.
 
-Built with **Solid 2** on plain **Vite** (no SolidStart) and deployed as a **static site** (SSG): every page is prerendered to its own HTML file. See `../AGENTS.md` for the full architecture notes.
+Built with **Solid 2** on plain **Vite** (no SolidStart) and deployed as a **static site** (SSG): every page is prerendered to its own HTML file. See `../AGENTS.md` for the rules and `../docs/` for the full architecture notes.
 
 ## Quick Start
 

@@ -95,7 +95,7 @@ export default function Home() {
           <div class={styles.heroContent}>
             <h1>
               <span class={styles.heroLocation}>Firma tynkarska — Wrocław i okolice</span>
-              <span class={styles.heroService}>Tynki gipsowe ze szlichtą, przygotowane pod malowanie</span>
+              <span class={styles.heroService}>Tynki gipsowe maszynowe ze szlichtą, przygotowane pod malowanie</span>
             </h1>
             <p class={styles.heroSubtitle}>W typowych pomieszczeniach malujesz bez osobnej gładzi — a gdzie jest potrzebna, zrobimy ją przy malowaniu</p>
             <div class={styles.heroActions}>
@@ -123,8 +123,8 @@ export default function Home() {
         <div class="container">
           <div class={styles.introGrid}>
             <div class="reveal">
-              <h2>Doświadczenie w tynkowaniu od 1999 roku</h2>
-              <p class={styles.lead}>Jesteśmy firmą tynkarską z Wrocławia z doświadczeniem w tynkowaniu od 1999 roku — zdobywanym w Polsce, na Litwie, w Niemczech i w Szwajcarii.</p>
+              <h2>Tynki maszynowe gipsowe — doświadczenie od 1999 roku</h2>
+              <p class={styles.lead}>Jesteśmy firmą tynkarską z Wrocławia. Wykonujemy tynki maszynowe gipsowe, a doświadczenie w tynkowaniu zdobywamy od 1999 roku — w Polsce, na Litwie, w Niemczech i w Szwajcarii.</p>
               <p>Wykonujemy tynki we Wrocławiu i okolicach — tynkowanie domów, mieszkań i lokali użytkowych. Jako tynkarz z ponad 25-letnim doświadczeniem specjalizujemy się w tynkach gipsowych nakładanych agregatem, czyli <NavLink href="/tynki-ze-szlichta-pod-malowanie#tynki-maszynowe">tynkach maszynowych we Wrocławiu</NavLink>, wykańczanych szlichtą wygładzającą.</p>
               <p>Skontaktuj się z nami i przekonaj się o naszym profesjonalizmie! Zobacz nasze <NavLink href="/realizacje">realizacje</NavLink> lub dowiedz się więcej o <NavLink href="/tynki-ze-szlichta-pod-malowanie">tynkach gipsowych ze szlichtą pod malowanie</NavLink>.</p>
               <div class={styles.statsRow}>
@@ -159,7 +159,7 @@ export default function Home() {
         <div class="container">
           <div class={styles.compareGrid}>
             <div class={`${styles.compareText} reveal`}>
-              <h2>Co daje szlichta wygładzająca?</h2>
+              <h2>Co daje szlichta na tynku gipsowym?</h2>
               <p>
                 Zwykły tynk gipsowy po zatarciu ma wyczuwalną fakturę, więc przed malowaniem zwykle kładzie się na nim gładź, którą trzeba wysuszyć i wyszlifować.
               </p>
@@ -216,7 +216,7 @@ export default function Home() {
 
       <section class={`section ${styles.services}`}>
         <div class="container">
-          <h2 class={styles.servicesTitle}>Co robimy na budowie</h2>
+          <h2 class={styles.servicesTitle}>Tynki maszynowe i wykończenie — co robimy na budowie</h2>
           <NavLink href={featured.href} class={`${styles.featured} reveal`}>
             <h3>{featured.title}</h3>
             <div>
