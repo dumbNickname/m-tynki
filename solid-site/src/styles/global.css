@@ -309,38 +309,58 @@ strong {
 
 /* Scroll reveals (src/utils/motion.ts). Hidden states only exist under
    html.motion, which JS sets after marking on-screen items as revealed, so
-   crawlers, no-JS and reduced-motion visitors always get the finished page. */
-html.motion .reveal {
-  transition:
-    opacity 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms),
-    transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
-}
-
+   crawlers, no-JS and reduced-motion visitors always get the finished page.
+   Animations (not transitions) on `translate`/`scale`, so each component's own
+   hover transitions and transforms keep working. .rv marks items revealed by
+   scrolling; items already on screen only get .is-in and don't animate. */
 html.motion .reveal:not(.is-in) {
   opacity: 0;
-  transform: translateY(28px);
+}
+
+/* The animation stays set: an item hidden with display:none and shown again
+   would replay it. */
+html.motion .reveal.rv {
+  animation:
+    revealFade 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards,
+    revealUp 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards;
 }
 
 /* Image reveal drawn like a trowel stroke: a left-to-right wipe while the
    photo settles from a slight zoom. The wrapper's background stays visible. */
-html.motion .reveal-wipe img {
-  clip-path: inset(0 0 0 0);
-  transition:
-    clip-path 0.6s cubic-bezier(0.7, 0, 0.2, 1) var(--reveal-delay, 0ms),
-    transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
-}
-
 html.motion .reveal-wipe:not(.is-in) img {
   clip-path: inset(0 100% 0 0);
-  transform: scale(1.12);
+}
+
+html.motion .reveal-wipe.rv img {
+  animation:
+    revealWipe 0.6s cubic-bezier(0.7, 0, 0.2, 1) var(--reveal-delay, 0ms) backwards,
+    revealSettle 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards;
+}
+
+@keyframes revealFade {
+  from { opacity: 0; }
+}
+
+@keyframes revealUp {
+  from { translate: 0 28px; }
+}
+
+/* Explicit end frame: inset() to the base `none` wouldn't interpolate. */
+@keyframes revealWipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes revealSettle {
+  from { scale: 1.12; }
 }
 
 @media print {
   html.motion .reveal,
   html.motion .reveal-wipe img {
     opacity: 1 !important;
-    transform: none !important;
     clip-path: none !important;
+    animation: none !important;
   }
 }
 

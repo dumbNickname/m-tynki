@@ -7,6 +7,9 @@ interface VideoClipProps {
   height: number;
   title: string;
   caption?: string;
+  /** Far below the fold: lets the browser defer the poster too (preload="none" doesn't).
+   *  Spread in below because `loading` on <video> isn't in the JSX types yet. */
+  lazy?: boolean;
 }
 
 export default function VideoClip(props: VideoClipProps) {
@@ -23,6 +26,7 @@ export default function VideoClip(props: VideoClipProps) {
           muted
           playsinline
           preload="none"
+          {...(props.lazy ? { loading: "lazy" } : {})}
           title={props.title}
           aria-label={props.title}
         />

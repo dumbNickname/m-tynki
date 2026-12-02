@@ -147,6 +147,27 @@
   .heroTrust { animation-delay: 0.46s; }
 }
 
+/* Parallax: the photo drifts at 0.3× the scroll speed over the first 120vh.
+   Desktop only, like the JS fallback in motion.ts (initParallax) that runs in
+   browsers without scroll timelines. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
+    .heroImg {
+      animation-name: heroSettle, heroDrift;
+      animation-duration: 2.6s, auto;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), linear;
+      animation-fill-mode: both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 120vh;
+    }
+  }
+}
+
+@keyframes heroDrift {
+  from { translate: 0 0; }
+  to { translate: 0 36vh; }
+}
+
 @keyframes heroSettle {
   from { transform: scale(1.08); }
   to { transform: scale(1); }
@@ -196,6 +217,7 @@
 /* Inline (not flex), so a wrapped link keeps its arrow next to the last word. */
 .textLink::after {
   content: "→";
+  content: "→" / "";
   display: inline-block;
   margin-left: 0.4em;
   transition: transform var(--transition);
@@ -420,6 +442,7 @@ a.statItem:hover .statLabel {
 
 .more::after {
   content: "→";
+  content: "→" / "";
   transition: transform var(--transition);
 }
 
@@ -604,21 +627,27 @@ a.statItem:hover .statLabel {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .timeline::after {
-      animation: railFill linear both;
+      animation-name: railFill;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: view();
       animation-range: cover 15% cover 65%;
     }
 
     .timelineDot {
-      animation: dotFill linear both;
+      animation-name: dotFill;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: view();
       animation-range: entry 100% cover 35%;
     }
 
     .timelineItem > div {
-      animation: stepIn linear both;
+      animation-name: stepIn;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: view();
       animation-range: entry 20% cover 40%;
     }

@@ -172,7 +172,6 @@ export default function TynkiService() {
               alt="Tynki ze szlichtą pod malowanie Wrocław"
               width="1125"
               height="2000"
-              loading="lazy"
             />
           </div>
 
@@ -194,6 +193,7 @@ export default function TynkiService() {
               width={video.width}
               height={video.height}
               title={video.name}
+              lazy
               caption="Film z budowy: tynk gipsowy ze szlichtą po wyschnięciu, przed malowaniem."
             />
           </div>

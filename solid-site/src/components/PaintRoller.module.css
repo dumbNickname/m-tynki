@@ -27,7 +27,9 @@
    support scroll timelines, so gating would freeze it at 0. */
 @supports (animation-timeline: scroll()) {
   .bar {
-    animation: roll linear both;
+    animation-name: roll;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: scroll(root);
   }
 }

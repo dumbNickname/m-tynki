@@ -6,6 +6,13 @@
   box-shadow: 0 1px 0 var(--color-border);
 }
 
+/* Forced colours drop box-shadows: keep the edge over the scrolling content. */
+@media (forced-colors: active) {
+  .header {
+    border-bottom: 1px solid CanvasText;
+  }
+}
+
 .desktop {
   display: block;
 }
@@ -177,8 +184,8 @@
     translate: 100% 0;
     transition:
       translate 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-      overlay 0.35s allow-discrete,
-      display 0.35s allow-discrete;
+      overlay 0.35s,
+      display 0.35s;
   }
 }
 
@@ -216,8 +223,20 @@
     transition:
       background-color 0.25s ease,
       backdrop-filter 0.25s ease,
-      overlay 0.35s allow-discrete,
-      display 0.35s allow-discrete;
+      overlay 0.35s,
+      display 0.35s;
+  }
+}
+
+/* allow-discrete lives outside the transition shorthand (older browsers drop a whole
+   transition with it inside) and in its own block, so the minifier can't move it
+   before the shorthand, which would reset it. */
+@supports (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    .flyout,
+    .flyout::backdrop {
+      transition-behavior: allow-discrete;
+    }
   }
 }
 

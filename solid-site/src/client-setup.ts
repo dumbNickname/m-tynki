@@ -3,11 +3,13 @@
 // loads instead of client-side routing.
 
 document.addEventListener("click", (e) => {
+  // Ctrl/Cmd/Shift/Alt-click (new tab, new window, save) stays with the browser.
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const anchor = (e.target as Element).closest?.("a");
   if (!anchor) return;
   const href = anchor.getAttribute("href");
   if (!href) return;
-  if (anchor.hasAttribute("target")) return;
+  if (anchor.hasAttribute("target") || anchor.hasAttribute("download")) return;
   if (href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
 
   // <base href> makes "#id" resolve to the homepage; keep in-page links on this page.

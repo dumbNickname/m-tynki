@@ -38,6 +38,7 @@ export default function Galeria() {
         <div class="container">
           <Gallery
             images={galleryImages}
+            eager={4}
             altPrefix="Tynki ze szlichtą pod malowanie M-TYNK Wrocław"
             alts={galleryImages.map((src) => galleryAlts[src])}
           />

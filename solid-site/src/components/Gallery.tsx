@@ -8,6 +8,8 @@ interface GalleryProps {
   alts?: string[];
   /** "mosaic": first image large (uses full-res source), 3-column layout. */
   variant?: "grid" | "mosaic";
+  /** How many thumbnails sit in the first screen: these load eagerly. */
+  eager?: number;
 }
 
 function imageAlt(prefix: string, index: number, alts?: string[]): string {
@@ -138,7 +140,8 @@ export default function Gallery(props: GalleryProps) {
                 srcset={props.variant === "mosaic" && i() === 0 ? `${toThumb(src)} 400w, ${src} 1200w` : undefined}
                 sizes={props.variant === "mosaic" && i() === 0 ? "(max-width: 768px) 100vw, 800px" : undefined}
                 alt={imageAlt(prefix(), i(), props.alts)}
-                loading="lazy"
+                loading={i() < (props.eager ?? 0) ? undefined : "lazy"}
+                fetchpriority={props.eager && i() === 0 ? "high" : undefined}
               />
               <div class={styles.overlay} />
             </button>

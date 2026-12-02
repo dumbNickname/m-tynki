@@ -8,6 +8,7 @@ const SECTIONS = [
   { id: "informacje-ogolne", title: "Informacje ogólne" },
   { id: "cookies", title: "Cookies i localStorage" },
   { id: "logi-serwera", title: "Logi serwera" },
+  { id: "mapa-google", title: "Mapa Google" },
   { id: "udostepnienie-danych", title: "Udostępnienie danych" },
   { id: "dane-przegladarki", title: "Dane przeglądarki" },
 ];
@@ -18,8 +19,8 @@ export default function PolitykaPrywatnosci() {
       <SeoHead
         title="Polityka prywatności"
         canonical="/polityka-prywatnosci"
-        description="Polityka prywatności serwisu M-TYNK Wrocław. Informacje o plikach cookies, logach serwera i udostępnianiu danych."
-        dateModified="2026-11-14T08:00:00+01:00"
+        description="Polityka prywatności serwisu M-TYNK Wrocław. Informacje o plikach cookies, logach serwera, mapie Google i udostępnianiu danych."
+        dateModified="2026-12-02T08:00:00+01:00"
         breadcrumbs={[
           { name: "Strona Główna", href: "/" },
           { name: "Polityka prywatności" },
@@ -46,7 +47,7 @@ export default function PolitykaPrywatnosci() {
                 <path d="M9 39 39 9" class={styles.cross} />
               </svg>
               <strong>Bez plików cookies</strong>
-              <span>Strona nie zapisuje cookies. W przeglądarce pamięta tylko motyw (jasny/ciemny) i to, że komunikat o cookies został zamknięty.</span>
+              <span>Strona nie zapisuje cookies. W przeglądarce pamięta tylko motyw (jasny/ciemny) i to, że komunikat o prywatności został zamknięty.</span>
             </li>
             <li class="reveal">
               <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -89,8 +90,8 @@ export default function PolitykaPrywatnosci() {
               <section id="cookies">
                 <h2>Informacja o plikach cookies i localStorage</h2>
                 <ol>
-                  <li>Serwis nie korzysta z plików cookies.</li>
-                  <li>Serwis wykorzystuje mechanizm localStorage przeglądarki wyłącznie w celu zapamiętania, że Użytkownik zaakceptował komunikat o plikach cookie oraz w celu zapamiętania wybranego motywu kolorystycznego (jasny/ciemny). Są to dane techniczne przechowywane lokalnie w przeglądarce Użytkownika, które nie są przesyłane na serwer.</li>
+                  <li>Serwis nie korzysta z plików cookies. Mapa Google osadzona na podstronie Kontakt pochodzi od Google i podlega zasadom opisanym w punkcie <a href="#mapa-google">Mapa Google</a>.</li>
+                  <li>Serwis wykorzystuje mechanizm localStorage przeglądarki wyłącznie w celu zapamiętania, że Użytkownik zamknął komunikat o prywatności oraz w celu zapamiętania wybranego motywu kolorystycznego (jasny/ciemny). Są to dane techniczne przechowywane lokalnie w przeglądarce Użytkownika, które nie są przesyłane na serwer.</li>
                   <li>Serwis nie stosuje żadnych narzędzi analitycznych, reklamowych ani śledzących (np. Google Analytics, Facebook Pixel itp.).</li>
                   <li>Serwis nie profiluje Użytkowników ani nie wyświetla reklam dopasowanych do ich zachowań.</li>
                 </ol>
@@ -117,6 +118,15 @@ export default function PolitykaPrywatnosci() {
                 </ol>
               </section>
 
+              <section id="mapa-google">
+                <h2>Mapa Google</h2>
+                <ol>
+                  <li>Na podstronie Kontakt osadzona jest mapa z serwisu Google Maps, którego dostawcą jest Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlandia.</li>
+                  <li>Podczas wczytywania mapy przeglądarka Użytkownika łączy się bezpośrednio z serwerami Google, które otrzymują m.in. adres IP, informacje o przeglądarce oraz adres strony, na której osadzono mapę. Pozostałe podstrony Serwisu nie wczytują treści od Google.</li>
+                  <li>Google może przy tym stosować własne pliki cookies lub podobne technologie. Administrator nie ma wpływu na zakres danych przetwarzanych przez Google — zasady opisuje <a href="https://policies.google.com/privacy?hl=pl" target="_blank" rel="noopener noreferrer">polityka prywatności Google</a>.</li>
+                </ol>
+              </section>
+
               <section id="udostepnienie-danych">
                 <h2>Udostępnienie danych</h2>
                 <ol>
@@ -128,7 +138,7 @@ export default function PolitykaPrywatnosci() {
               <section id="dane-przegladarki">
                 <h2>Zarządzanie danymi przeglądarki</h2>
                 <ol>
-                  <li>Użytkownik może w dowolnym momencie wyczyścić dane localStorage swojej przeglądarki, co spowoduje ponowne wyświetlenie komunikatu o plikach cookie oraz zresetowanie preferencji motywu kolorystycznego przy następnej wizycie na stronie.</li>
+                  <li>Użytkownik może w dowolnym momencie wyczyścić dane localStorage swojej przeglądarki, co spowoduje ponowne wyświetlenie komunikatu o prywatności oraz zresetowanie preferencji motywu kolorystycznego przy następnej wizycie na stronie.</li>
                   <li>Szczegółowe informacje na temat zarządzania danymi przeglądarki zawiera pomoc lub dokumentacja danej przeglądarki internetowej.</li>
                 </ol>
               </section>

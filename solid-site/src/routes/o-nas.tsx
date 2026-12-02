@@ -158,26 +158,50 @@ export default function ONas() {
       stamps.forEach((el) => Number(el.dataset.stage) <= index && el.classList.add(styles.stamped));
     };
 
+    // A stage is reached once its top is above the line (or it has scrolled off the top).
+    const above = items.map(() => false);
+    let atEnd = false;
+    const sync = () => mark(atEnd ? items.length - 1 : above.lastIndexOf(true));
+    const stageIo = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) above[items.indexOf(e.target as HTMLElement)] = e.isIntersecting || e.boundingClientRect.top < 0;
+        sync();
+      },
+      { rootMargin: "0px 0px -40% 0px" },
+    );
+    // At the very bottom of the page the last stage may never reach the line:
+    // count it once the end of the rail is above 90% of the screen.
+    const last = items[items.length - 1];
+    const endIo = new IntersectionObserver(
+      ([e]) => {
+        atEnd = e.intersectionRatio > 0.99 || (!e.isIntersecting && e.boundingClientRect.top < 0);
+        sync();
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: [0, 1] },
+    );
+    items.forEach((el) => stageIo.observe(el));
+    endIo.observe(last);
+
+    // The rail fill is a CSS view timeline (o-nas.module.css); this is the fallback.
     let frame = 0;
-    const update = () => {
-      frame = 0;
-      const line = window.innerHeight * 0.6;
-      const r = rail.getBoundingClientRect();
-      rail.style.setProperty("--fill", Math.min(1, Math.max(0, (line - r.top) / r.height)).toFixed(3));
-      // At the very bottom of the page the last stage may never reach the line.
-      const atEnd = r.bottom < window.innerHeight * 0.9;
-      let index = -1;
-      items.forEach((el, i) => el.getBoundingClientRect().top < line && (index = i));
-      mark(atEnd ? items.length - 1 : index);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
+    let onScroll: (() => void) | undefined;
+    if (!CSS.supports("(animation-timeline: view()) and (animation-range: entry)")) {
+      const update = () => {
+        frame = 0;
+        const r = rail.getBoundingClientRect();
+        rail.style.setProperty("--fill", Math.min(1, Math.max(0, (window.innerHeight * 0.6 - r.top) / r.height)).toFixed(3));
+      };
+      onScroll = () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      };
+      update();
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
     career.classList.add(styles.live);
-    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      stageIo.disconnect();
+      endIo.disconnect();
+      if (onScroll) window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };
   });

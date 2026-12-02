@@ -15,11 +15,11 @@ function Star() {
 // Long reviews are clamped to keep the rail even; the full text is always in the HTML.
 const CLAMP_CHARS = 380;
 
-function ReviewCard(props: { review: typeof reviews[0] }) {
+function ReviewCard(props: { review: typeof reviews[0]; index: number }) {
   const [open, setOpen] = createSignal(false);
   const long = props.review.text.length > CLAMP_CHARS;
   return (
-    <div class={styles.card}>
+    <div class={styles.card} role="group" aria-roledescription="opinia" aria-label={`${props.index + 1} z ${reviews.length}`}>
       <div class={styles.stars} role="img" aria-label={`${props.review.stars} na 5 gwiazdek`}>
         <For each={Array(props.review.stars).fill(0)}>{() => <Star />}</For>
       </div>
@@ -48,6 +48,31 @@ export default function Reviews() {
   const update = () => {
     setAtStart(rail.scrollLeft < 8);
     setAtEnd(rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8);
+  };
+  // After a prev/next press, say which reviews are now in view (not during autoplay).
+  const [status, setStatus] = createSignal("");
+  const announce = () => {
+    const box = rail.getBoundingClientRect();
+    const shown = (Array.from(rail.children) as HTMLElement[])
+      .map((el, i) => ({ r: el.getBoundingClientRect(), i }))
+      .filter(({ r }) => r.left >= box.left - 2 && r.right <= box.right + 2)
+      .map(({ i }) => i + 1);
+    if (!shown.length) return;
+    const from = shown[0];
+    const to = shown[shown.length - 1];
+    setStatus(from === to ? `Opinia ${from} z ${reviews.length}` : `Opinie ${from}–${to} z ${reviews.length}`);
+  };
+  const announceWhenSettled = () => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      rail.removeEventListener("scrollend", finish);
+      announce();
+    };
+    rail.addEventListener("scrollend", finish);
+    // Browsers without scrollend, or a scroll that didn't move.
+    setTimeout(finish, 800);
   };
   const step = (dir: number) => {
     const card = rail.firstElementChild as HTMLElement | null;
@@ -157,14 +182,16 @@ export default function Reviews() {
           onWheel={(e) => Math.abs(e.deltaX) > Math.abs(e.deltaY) && stop()}
           onKeyDown={stop}
           onFocusIn={stop}
-          tabindex="0" role="region" aria-label="Opinie klientów">
-          <For each={reviews}>{(review) => <ReviewCard review={review} />}</For>
+          tabindex="0" role="region" aria-roledescription="karuzela" aria-label="Opinie klientów">
+          <For each={reviews}>{(review, i) => <ReviewCard review={review} index={i()} />}</For>
         </div>
+        <p class="sr-only" role="status">{status()}</p>
         <div class={styles.railNav}>
           <button type="button" class={styles.railBtn} onClick={() => {
             if (atStart()) return;
             stop();
             step(-1);
+            announceWhenSettled();
           }} aria-disabled={atStart() ? "true" : "false"} aria-label="Poprzednie opinie">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18" /></svg>
           </button>
@@ -172,6 +199,7 @@ export default function Reviews() {
             if (atEnd()) return;
             stop();
             step(1);
+            announceWhenSettled();
           }} aria-disabled={atEnd() ? "true" : "false"} aria-label="Następne opinie">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18" /></svg>
           </button>

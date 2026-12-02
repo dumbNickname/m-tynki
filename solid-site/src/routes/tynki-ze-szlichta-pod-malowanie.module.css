@@ -265,6 +265,7 @@
 
 .faqQuestion::after {
   content: "+";
+  content: "+" / ""; /* decorative: kept out of the question's accessible name */
   font-size: 1.25rem;
   color: var(--color-primary);
   flex-shrink: 0;

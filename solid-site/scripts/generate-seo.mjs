@@ -58,7 +58,7 @@ const pages = [
   { loc: "/tynki-ze-szlichta-pod-malowanie", priority: "0.9", lastmod: "2026-11-06" },
   { loc: "/malowanie-tynku-gipsowego", priority: "0.8", lastmod: "2026-11-06" },
   { loc: "/o-nas", priority: "0.7", lastmod: "2026-11-04" },
-  { loc: "/polityka-prywatnosci", priority: "0.3", lastmod: "2023-09-04" },
+  { loc: "/polityka-prywatnosci", priority: "0.3", lastmod: "2026-12-02" },
 ];
 
 const postEntries = posts.map((p) => ({

@@ -53,6 +53,14 @@
   color: #ffffff;
 }
 
+/* Forced colours drop the background: mark the active chip another way. */
+@media (forced-colors: active) {
+  .categoryLinkActive {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
 .categoryCount {
   min-width: 1.6em;
   padding: 0.1em 0.45em;

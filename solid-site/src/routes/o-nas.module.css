@@ -226,6 +226,29 @@
   transform: scaleY(var(--fill, 1));
 }
 
+/* The rail fills up to the line at 60% of the screen height: a zero-height view
+   timeline on that line runs from the rail's top crossing it to its bottom crossing it.
+   .live is only set by the script (and never under reduced motion). */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  .live .timeline {
+    view-timeline: --rail block;
+    view-timeline-inset: 60% 40%;
+  }
+
+  .live .timeline::after {
+    animation-name: railFill;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --rail;
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+@keyframes railFill {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
 /* Spacing via padding, not margin — keeps the rail continuous */
 .timelineItem {
   position: relative;
@@ -338,6 +361,7 @@
 
 .quote::before {
   content: "„";
+  content: "„" / "";
   position: absolute;
   top: -2.6rem;
   left: 1.75rem;
