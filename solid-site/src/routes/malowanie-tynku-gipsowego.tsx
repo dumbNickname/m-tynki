@@ -9,7 +9,7 @@ import PaintRoller from "~/components/PaintRoller";
 import site from "~/data/site.json";
 import videos from "~/data/videos.json";
 import { opinieLabel } from "~/utils/plural";
-import { toThumb } from "~/utils/images";
+import { toMedium, toThumb } from "~/utils/images";
 import flagship from "./tynki-ze-szlichta-pod-malowanie.module.css";
 import styles from "./malowanie-tynku-gipsowego.module.css";
 
@@ -69,7 +69,7 @@ function Photo(props: { src: string; alt: string; caption: string; width: number
       <div class={`${flagship.photoFrame} reveal-wipe`}>
         <img
           src={props.src}
-          srcset={`${toThumb(props.src)} 400w, ${props.src} ${props.width}w`}
+          srcset={`${toThumb(props.src)} 400w, ${toMedium(props.src)} 800w, ${props.src} ${props.width}w`}
           sizes="(max-width: 1024px) 100vw, 380px"
           width={props.width}
           height={props.height}

@@ -81,15 +81,22 @@ export default function Home() {
 
       <div class={styles.page}>
       <section class={styles.hero}>
-        <img
-          class={styles.heroImg}
-          data-parallax
-          src="images/hero-1125w.jpg"
-          srcset="images/hero-480w.jpg 480w, images/hero-768w.jpg 768w, images/hero-1125w.jpg 1125w"
-          sizes="100vw"
-          alt="Tynki gipsowe ze szlichtą pod malowanie"
-          fetchpriority="high"
-        />
+        <picture>
+          <source
+            type="image/webp"
+            srcset="images/hero-480w.webp 480w, images/hero-768w.webp 768w, images/hero-1125w.webp 1125w"
+            sizes="100vw"
+          />
+          <img
+            class={styles.heroImg}
+            data-parallax
+            src="images/hero-1125w.jpg"
+            srcset="images/hero-480w.jpg 480w, images/hero-768w.jpg 768w, images/hero-1125w.jpg 1125w"
+            sizes="100vw"
+            alt="Tynki gipsowe ze szlichtą pod malowanie"
+            fetchpriority="high"
+          />
+        </picture>
         <div class={styles.heroShade} />
         <div class={`container ${styles.heroInner}`}>
           <div class={styles.heroContent}>

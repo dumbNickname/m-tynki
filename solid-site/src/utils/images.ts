@@ -25,7 +25,7 @@ export function toThumb(src: string): string {
   return toVariant(src, "thumbs");
 }
 
-/** 800px-wide JPEG (post card images only). */
+/** 800px-wide JPEG (post card images and inline guide-page <Photo>s only). */
 export function toMedium(src: string): string {
   return toVariant(src, "medium");
 }

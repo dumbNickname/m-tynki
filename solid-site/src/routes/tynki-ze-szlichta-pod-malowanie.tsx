@@ -10,7 +10,7 @@ import WallSection from "~/components/WallSection";
 import videos from "~/data/videos.json";
 import site from "~/data/site.json";
 import { opinieLabel } from "~/utils/plural";
-import { galleryAlts, toThumb } from "~/utils/images";
+import { galleryAlts, toMedium, toThumb } from "~/utils/images";
 import posts from "~/data/posts.json";
 import navigation from "~/data/navigation.json";
 import styles from "./tynki-ze-szlichta-pod-malowanie.module.css";
@@ -30,7 +30,7 @@ function Photo(props: { src: string; caption: string; width: number; height: num
       <div class={`${styles.photoFrame} reveal-wipe`}>
         <img
           src={props.src}
-          srcset={`${toThumb(props.src)} 400w, ${props.src} ${props.width}w`}
+          srcset={`${toThumb(props.src)} 400w, ${toMedium(props.src)} 800w, ${props.src} ${props.width}w`}
           sizes="(max-width: 768px) 46vw, 380px"
           alt={galleryAlts[props.src] ?? props.caption}
           width={props.width}
@@ -167,7 +167,7 @@ export default function TynkiService() {
           <div class={`${styles.imageWrap} ${styles.img1} reveal-wipe`}>
             <img
               src="images/uploads/2023/08/tynki-ze-szlichta-pod-malowanie.jpg"
-              srcset="images/thumbs/uploads/2023/08/tynki-ze-szlichta-pod-malowanie.jpg 400w, images/uploads/2023/08/tynki-ze-szlichta-pod-malowanie.jpg 1125w"
+              srcset="images/thumbs/uploads/2023/08/tynki-ze-szlichta-pod-malowanie.jpg 400w, images/medium/uploads/2023/08/tynki-ze-szlichta-pod-malowanie.jpg 800w, images/uploads/2023/08/tynki-ze-szlichta-pod-malowanie.jpg 1125w"
               sizes="(max-width: 768px) 92vw, 440px"
               alt="Tynki ze szlichtą pod malowanie Wrocław"
               width="1125"
@@ -293,7 +293,7 @@ export default function TynkiService() {
             <div class={`${styles.localPhoto} reveal-wipe`}>
               <img
                 src="images/uploads/2026/04/tynk-gipsowy-klatka-schodowa-antresola.jpg"
-                srcset="images/thumbs/uploads/2026/04/tynk-gipsowy-klatka-schodowa-antresola.jpg 400w, images/uploads/2026/04/tynk-gipsowy-klatka-schodowa-antresola.jpg 1200w"
+                srcset="images/thumbs/uploads/2026/04/tynk-gipsowy-klatka-schodowa-antresola.jpg 400w, images/medium/uploads/2026/04/tynk-gipsowy-klatka-schodowa-antresola.jpg 800w, images/uploads/2026/04/tynk-gipsowy-klatka-schodowa-antresola.jpg 1200w"
                 sizes="(max-width: 768px) 92vw, 360px"
                 alt={galleryAlts["images/uploads/2026/04/tynk-gipsowy-klatka-schodowa-antresola.jpg"]}
                 width="1200"

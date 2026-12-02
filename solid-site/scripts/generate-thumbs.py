@@ -3,14 +3,16 @@
 
 Reads gallery.json and posts.json, creates 400px-wide JPEG thumbnails
 in public/images/thumbs/ mirroring the original directory structure.
-Post card thumbnails additionally get an 800px-wide variant in
-public/images/medium/ (used by PostCard srcset on high-DPI phones).
+Post card thumbnails and the inline <Photo> images of the guide pages
+additionally get an 800px-wide variant in public/images/medium/ (used in
+srcsets on high-DPI phones). The homepage hero JPEGs get WebP siblings.
 
 Usage: python3 scripts/generate-thumbs.py
 """
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -66,6 +68,29 @@ def collect_images() -> set[str]:
 def collect_card_thumbnails() -> set[str]:
     with open(SRC_DIR / "data" / "posts.json") as f:
         return {post["thumbnail"] for post in json.load(f) if post.get("thumbnail")}
+
+
+def collect_inline_photos() -> set[str]:
+    """src of every <Photo .../>, and of every <img> with a thumbs/ srcset, in the route files."""
+    found: set[str] = set()
+    for tsx in (SRC_DIR / "routes").rglob("*.tsx"):
+        for tag in re.findall(r"<(?:Photo|img)\b.*?/>", tsx.read_text(), re.S):
+            if not tag.startswith("<Photo") and "images/thumbs/" not in tag:
+                continue
+            m = re.search(r'\bsrc="([^"]+)"', tag)
+            if m:
+                found.add(m.group(1))
+    return found
+
+
+def generate_hero_webp() -> None:
+    for jpg in sorted((BASE / "images").glob("hero-*w.jpg")):
+        webp = jpg.with_suffix(".webp")
+        if webp.exists() and webp.stat().st_mtime >= jpg.stat().st_mtime:
+            continue
+        with Image.open(jpg) as im:
+            im.convert("RGB").save(webp, "WEBP", quality=72, method=6)
+        print(f"  {webp.name}: {jpg.stat().st_size // 1024}K -> {webp.stat().st_size // 1024}K")
 
 
 def generate_thumbnails(images: set[str], to_path=to_thumb_path, width: int = THUMB_WIDTH, quality: int = THUMB_QUALITY) -> None:
@@ -125,6 +150,9 @@ if __name__ == "__main__":
     print(f"Processing {len(images)} images ({THUMB_WIDTH}px thumbs)...")
     generate_thumbnails(images)
 
-    cards = collect_card_thumbnails()
-    print(f"Processing {len(cards)} post card images ({MEDIUM_WIDTH}px medium)...")
-    generate_thumbnails(cards, to_medium_path, MEDIUM_WIDTH, MEDIUM_QUALITY)
+    mediums = collect_card_thumbnails() | collect_inline_photos()
+    print(f"Processing {len(mediums)} card and inline photo images ({MEDIUM_WIDTH}px medium)...")
+    generate_thumbnails(mediums, to_medium_path, MEDIUM_WIDTH, MEDIUM_QUALITY)
+
+    print("Hero WebP variants...")
+    generate_hero_webp()
